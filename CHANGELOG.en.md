@@ -4,6 +4,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), ver
 
 Versions before 1.0.0 were assigned afterwards from the commit history.
 
+## [1.16.3] — 2026-12-10
+
+### Fixed
+- **The demo script could leave an invented local name in the router's real list.** `tests/demo.sh` writes `nas01 → 192.0.2.120` (a documentation-range address) so that the real NAS never reaches a screenshot, and relied on the `/etc/xray` snapshot that `restore_state` restores. An interrupted run left that name in the real settings, the next snapshot made it legitimate, and the router answered `nas01.local` with two addresses: the real one and a dead one. A client that got the dead one waited for a timeout — which is what "nas01 loads too slowly" looked like. The `/etc/xray/dns-hosts` file is now saved and restored explicitly as well, after the snapshot, and dnsmasq rereads the list.
+- On the router the value is fixed: `nas01 → 192.168.0.145`, `nas01.local` returns one address, and the page opens in 7–11 ms.
 ## [1.16.2] — 2026-11-10
 
 ### Fixed
@@ -419,7 +424,8 @@ Versions before 1.0.0 were assigned afterwards from the commit history.
 - Access to the main router's network without the VPN.
 - Packages installed from scratch; deploy and backup for Windows, macOS and Linux.
 
-[Unreleased]: https://github.com/AndreyTokarev/Flint_Vless/compare/v1.16.2...HEAD
+[Unreleased]: https://github.com/AndreyTokarev/Flint_Vless/compare/v1.16.3...HEAD
+[1.16.3]: https://github.com/AndreyTokarev/Flint_Vless/compare/v1.16.2...v1.16.3
 [1.16.2]: https://github.com/AndreyTokarev/Flint_Vless/compare/v1.16.1...v1.16.2
 [1.16.1]: https://github.com/AndreyTokarev/Flint_Vless/compare/v1.16.0...v1.16.1
 [1.16.0]: https://github.com/AndreyTokarev/Flint_Vless/compare/v1.15.0...v1.16.0

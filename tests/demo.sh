@@ -124,6 +124,12 @@ cat > /tmp/dhcp.leases <<'EOF'
 1748000003  aa:bb:cc:00:00:04  192.0.2.104  phone       *
 EOF
 printf 'aa:bb:cc:00:00:03\tconsole\n' > /etc/xray/direct-devices
+# The local names are backed up here IN ADDITION to the /etc/xray snapshot restore_state takes: a demo that
+# was interrupted left "nas01 192.0.2.120" (a documentation address) in the real list, the next snapshot
+# captured it, and from then on the router answered nas01.local with both the real address and a dead one —
+# so every client that tried the dead one first waited for a timeout. That is what "nas01 loads slowly"
+# looked like. The file is put back explicitly, after the snapshot, so an old snapshot cannot carry it in.
+[ -f /etc/xray/dns-hosts ] && cp -a /etc/xray/dns-hosts /tmp/flint-dns-hosts.bak
 printf 'nas01\t192.0.2.120\n' > /etc/xray/dns-hosts
 
 # The Telegram tab shows the address a phone would use, taken from the main network's own address — which
@@ -200,5 +206,12 @@ kill "$IP_SERVER_PID" 2>/dev/null || true
 rm -rf "$DEMO_HTTPD"
 [ -f /tmp/flint-dhcp.leases.bak ] && { cp /tmp/flint-dhcp.leases.bak /tmp/dhcp.leases; rm -f /tmp/flint-dhcp.leases.bak; }
 restore_state
+# After the snapshot, not before: the demo's own local names must not survive even when the snapshot was
+# taken while an earlier demo had already leaked them into the list.
+if [ -f /tmp/flint-dns-hosts.bak ]; then
+	cp -a /tmp/flint-dns-hosts.bak /etc/xray/dns-hosts
+	rm -f /tmp/flint-dns-hosts.bak
+	flint-dns hosts apply
+fi
 echo "saved $saved of 18 pages to $DIR"
 echo "open one in a browser to take a screenshot, for example: scp root@$(lan_ip):$DIR/ru-status.html ."
